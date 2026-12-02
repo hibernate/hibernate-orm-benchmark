@@ -32,6 +32,13 @@ dependencies {
         testImplementation 'org.hibernate.orm:hibernate-core:6.6.52.Final'
         testImplementation 'org.hibernate.orm:hibernate-testing:6.6.52.Final'
     }
+    else if ( "8.1" == orm ) {
+        // Resolved from mavenLocal(); publish it first with, e.g.,
+        // `./gradlew :hibernate-core:publishToMavenLocal :hibernate-testing:publishToMavenLocal`
+        // in a hibernate-orm checkout.
+        testImplementation 'org.hibernate.orm:hibernate-core:8.1.0-SNAPSHOT'
+        testImplementation 'org.hibernate.orm:hibernate-testing:8.1.0-SNAPSHOT'
+    }
     else {
         testImplementation 'org.hibernate.orm:hibernate-core:7.4.0.Final'
         testImplementation 'org.hibernate.orm:hibernate-testing:7.4.0.Final'
@@ -81,6 +88,22 @@ dependencies {
 }
 
 description = 'hibernate-orm-benchmark-basic'
+
+if ( "8.1" == project.findProperty("orm") ) {
+    // These two benchmarks drive the legacy BytecodeProvider/ReflectionOptimizer SPI directly,
+    // which was reworked as part of HHH-20940 (accessor factory configurability); they no longer
+    // compile against the 8.1 line. AccessorStrategies exercises the same generated-vs-reflection
+    // comparison there via the supported AccessorSettings#ACCESSOR_STRATEGY setting instead.
+    sourceSets {
+        test {
+            java {
+                exclude 'org/hibernate/benchmark/enhancement/AccessOptimizers.java'
+                exclude 'org/hibernate/benchmark/enhancement/EntityInstantiators.java'
+                exclude 'org/hibernate/benchmark/enhancement/EnhancementUtils.java'
+            }
+        }
+    }
+}
 
 jmh {
     warmupIterations = 2
